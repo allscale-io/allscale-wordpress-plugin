@@ -1,19 +1,18 @@
 <?php
 /**
- * Plugin Name: Allscale Checkout for WordPress
+ * Plugin Name: Allscale Checkout
  * Plugin URI: https://github.com/allscale-io/allscale-wordpress-plugin
  * Description: Accept crypto payments — 0.6% fees (min $0.10), instant USDT settlement directly to your wallet. Non-custodial: your funds are never held by a third party. Requires an <a href="https://allscale.io">Allscale account</a>.
- * Version: 0.0.6
+ * Version: 1.0.1
  * Author: AllScale community
  * Author URI: https://allscale.io
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: allscale-checkout
- * Domain Path: /languages
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * WC requires at least: 10.5
- * WC tested up to: 10.5
+ * WC tested up to: 10.8
  *
  * @package Allscale\Checkout
  */
@@ -22,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALLSCALE_CHECKOUT_VERSION', '0.0.6' );
+define( 'ALLSCALE_CHECKOUT_VERSION', '1.0.1' );
 define( 'ALLSCALE_CHECKOUT_FILE', __FILE__ );
 define( 'ALLSCALE_CHECKOUT_PATH', plugin_dir_path( __FILE__ ) );
 

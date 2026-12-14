@@ -14,7 +14,7 @@ A WordPress plugin (built as a WooCommerce payment gateway) that lets merchants 
 >
 > Details: [PHP security advisory](https://www.php.net/archive/2026.php#2026-10-21-5) · [GHSA-w8hw-w9fx-j79w](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (CVE-2026-109618) · [GHSA-6wmf-4rv5-p3rp](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (CVE-2026-109619)
 
-> **Status:** pre-release (v0). Functional but lightly tested. Don't run on production stores yet.
+> **Status:** stable (v1.0.1). Passed WordPress.org Plugin Check and is approved for the plugin directory.
 
 ---
 
