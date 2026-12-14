@@ -156,9 +156,27 @@ final class Webhook_Handler {
 			return false;
 		}
 
-		// Webhooks fire only on successful payment per the spec; if a status
-		// field is present we honor it, otherwise default to CONFIRMED.
-		$status = isset( $payload['status'] ) ? (int) $payload['status'] : Status_Codes::CONFIRMED;
+		// Allscale sends status = 20 (CONFIRMED) on every payment webhook. A
+		// signed payload without one is not treated as paid on receipt alone: the
+		// state is read from the intent details endpoint instead, and a failed
+		// lookup asks Allscale to retry.
+		$details = null;
+		if ( isset( $payload['status'] ) ) {
+			$status = (int) $payload['status'];
+		} else {
+			$details = $this->fetch_intent_details( $intent_id );
+			if ( $details === null ) {
+				return false;
+			}
+			$status = isset( $details['status'] ) ? (int) $details['status'] : 0;
+			$this->logger->warning(
+				'Webhook payload carried no status; used the intent details status',
+				array(
+					'intent_id' => $intent_id,
+					'status'    => $status,
+				)
+			);
+		}
 
 		$context = array(
 			'intent_id'          => $intent_id,
@@ -175,11 +193,15 @@ final class Webhook_Handler {
 		// it against the order total. If the webhook omitted it, read it from the
 		// intent details endpoint rather than completing an unverified payment.
 		if ( $status === Status_Codes::CONFIRMED && $context['paid_cents'] <= 0 ) {
-			$fetched_cents = $this->fetch_intent_amount_cents( $intent_id );
-			if ( $fetched_cents === null ) {
+			if ( $details === null ) {
+				$details = $this->fetch_intent_details( $intent_id );
+			}
+			if ( $details === null ) {
 				return false;
 			}
-			$context['paid_cents'] = $fetched_cents;
+			// Stable-coin-priced intents return amount_cents = null here; the
+			// helper recovers the cents from amount_coins.
+			$context['paid_cents'] = Status_Mapper::intent_amount_cents( $details );
 		}
 
 		try {
@@ -249,13 +271,13 @@ final class Webhook_Handler {
 	}
 
 	/**
-	 * Read an intent's amount_cents from the Allscale details endpoint.
+	 * Read an intent from the Allscale details endpoint.
 	 *
 	 * @param string $intent_id Allscale intent id.
-	 * @return int|null Amount in cents (0 when the intent reports none), or
-	 *                  null when the lookup failed and the webhook should be retried.
+	 * @return array|null Intent details, or null when the lookup failed and the
+	 *                    webhook should be retried.
 	 */
-	private function fetch_intent_amount_cents( $intent_id ) {
+	private function fetch_intent_details( $intent_id ) {
 		$settings = Plugin::settings();
 		$api      = new Api_Client(
 			isset( $settings['api_key'] ) ? (string) $settings['api_key'] : '',
@@ -265,7 +287,7 @@ final class Webhook_Handler {
 		$details = $api->get_intent_details( $intent_id );
 		if ( ! $details->success || ! is_array( $details->data ) ) {
 			$this->logger->warning(
-				'Could not read amount for CONFIRMED webhook; requesting retry',
+				'Could not read intent details for webhook; requesting retry',
 				array(
 					'intent_id' => $intent_id,
 					'code'      => $details->error_code,
@@ -274,9 +296,7 @@ final class Webhook_Handler {
 			return null;
 		}
 
-		// Stable-coin-priced intents return amount_cents = null here; the helper
-		// recovers the cents from amount_coins.
-		return Status_Mapper::intent_amount_cents( $details->data );
+		return $details->data;
 	}
 
 	/**
