@@ -146,7 +146,9 @@ final class Setup_Wizard {
 		// Nonce is verified by the caller handle_post() via check_admin_referer( self::NONCE )
 		// before this method runs; phpcs cannot trace that across methods.
 		$api_key    = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$api_secret = isset( $_POST['api_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['api_secret'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// Not sanitize_text_field(): it strips %XX octets and would corrupt a secret
+		// that contains them. The value is only used as an HMAC key, never output.
+		$api_secret = isset( $_POST['api_secret'] ) ? trim( (string) wp_unslash( $_POST['api_secret'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( $api_key === '' || $api_secret === '' ) {
 			set_transient( self::TRANSIENT_ERROR, __( 'Both API key and API secret are required.', 'allscale-checkout' ), 30 );
