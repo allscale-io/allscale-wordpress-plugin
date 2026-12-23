@@ -22,6 +22,9 @@ final class Status_Mapper {
 	const META_INTENT_ID            = '_allscale_intent_id';
 	const META_CHECKOUT_URL         = '_allscale_checkout_url';
 	const META_INTENT_AMOUNT_CENTS  = '_allscale_intent_amount_cents';
+	// Currency enum the current intent was requested in; 0 = stable-coin pricing.
+	// Absent on intents created before 1.0.2.
+	const META_INTENT_CURRENCY      = '_allscale_intent_currency';
 	const META_SETTLED_INTENT_ID    = '_allscale_settled_intent_id';
 	const META_DUPLICATE_PAYMENT    = '_allscale_duplicate_payment_intent_id';
 	const META_LATE_PAYMENT         = '_allscale_late_payment_intent_id';
@@ -278,9 +281,10 @@ final class Status_Mapper {
 				$order->add_meta_data( self::META_UNVERIFIED_CONFIRMATION, $marker, false );
 			}
 			$order->update_meta_data( self::META_STATUS, Status_Codes::PENDING_MANUAL_OPERATION );
-			if ( $is_new || $order->get_status() !== 'on-hold' ) {
-				$order->update_status(
-					'on-hold',
+			// WooCommerce drops the update_status() note when the status does not
+			// change, so the note is added on its own.
+			if ( $is_new ) {
+				$order->add_order_note(
 					sprintf(
 						/* translators: 1: order currency code, 2: Allscale currency number of the payment */
 						__( 'Allscale: payment currency mismatch. The order is in %1$s, but the payment was priced in another currency (Allscale currency code %2$d). Verify the payment in your Allscale dashboard before fulfilling.', 'allscale-checkout' ),
@@ -288,9 +292,8 @@ final class Status_Mapper {
 						$currency
 					)
 				);
-			} else {
-				$order->save();
 			}
+			$order->update_status( 'on-hold' );
 			$logger->warning(
 				'CONFIRMED payment in a different currency; order placed on hold',
 				array(

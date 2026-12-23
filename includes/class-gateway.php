@@ -331,6 +331,7 @@ class Gateway extends \WC_Payment_Gateway {
 		$order->update_meta_data( Status_Mapper::META_INTENT_ID, $intent_id );
 		$order->update_meta_data( Status_Mapper::META_CHECKOUT_URL, $checkout_url );
 		$order->update_meta_data( Status_Mapper::META_INTENT_AMOUNT_CENTS, $amount_cents );
+		$order->update_meta_data( Status_Mapper::META_INTENT_CURRENCY, (int) Status_Mapper::intent_currency( $payload ) );
 		$order->save();
 
 		return array(
@@ -379,7 +380,12 @@ class Gateway extends \WC_Payment_Gateway {
 		$details = $api->get_intent_details( $intent_id );
 
 		if ( ! $details->success || ! is_array( $details->data ) ) {
-			if ( $stored_url !== '' ) {
+			// Without the details, only the currency recorded at creation can show
+			// that the stored checkout page still charges the right currency.
+			$stored_currency = $order->get_meta( Status_Mapper::META_INTENT_CURRENCY );
+			$currency_ok     = is_numeric( $stored_currency )
+				&& Status_Mapper::currency_matches( $order, (int) $stored_currency === 0 ? null : (int) $stored_currency );
+			if ( $stored_url !== '' && $currency_ok ) {
 				$logger->warning(
 					'Could not refresh existing intent; reusing its checkout URL',
 					array(
@@ -436,6 +442,13 @@ class Gateway extends \WC_Payment_Gateway {
 			return false;
 		}
 
+		if ( $status === Status_Codes::CONFIRMED ) {
+			return array(
+				'result'   => 'success',
+				'redirect' => $this->get_return_url( $order ),
+			);
+		}
+
 		// Do not send the customer back to an intent priced in another currency:
 		// its payment would be held for review instead of completing the order.
 		if ( ! Status_Mapper::currency_matches( $order, Status_Mapper::intent_currency( $data ) ) ) {
@@ -452,13 +465,6 @@ class Gateway extends \WC_Payment_Gateway {
 				'error'
 			);
 			return array( 'result' => 'failure' );
-		}
-
-		if ( $status === Status_Codes::CONFIRMED ) {
-			return array(
-				'result'   => 'success',
-				'redirect' => $this->get_return_url( $order ),
-			);
 		}
 
 		if ( $status === Status_Codes::UNDERPAID || $status === Status_Codes::SEND_BACK ) {

@@ -111,8 +111,9 @@ namespace {
 		}
 
 		public function update_status( $status, $note = '' ) {
+			$changed      = $this->status !== $status;
 			$this->status = $status;
-			if ( $note !== '' ) {
+			if ( $note !== '' && $changed ) { // WooCommerce only records the note on a transition.
 				$this->notes[] = $note;
 			}
 		}
@@ -517,6 +518,30 @@ namespace Allscale\Checkout\Tests {
 		2500
 	);
 	expect_same( 'failure', $other_currency_result['result'], 'An active intent in another currency must not be reused.' );
+
+	$confirmed_result = $invoke_existing(
+		$active_order,
+		new Test_Api_Client( Api_Result::ok( array( 'status' => Status_Codes::CONFIRMED, 'amount_cents' => 2500, 'currency' => 57 ) ) ),
+		2500
+	);
+	expect_same( 'https://store.test/order/101', $confirmed_result['redirect'], 'A confirmed intent must go to the thank-you page, which holds a mismatch.' );
+
+	// When the details lookup fails, the stored URL is reused only if the
+	// currency recorded at creation is known to be right.
+	$lookup_failed = new Test_Api_Client( Api_Result::ok( null ) );
+	foreach ( array( '' => 'failure', '57' => 'failure', '1' => 'success', '0' => 'success' ) as $stored => $expected ) {
+		$retry_order = new \WC_Order(
+			709,
+			array(
+				Status_Mapper::META_INTENT_ID           => 'intent-retry',
+				Status_Mapper::META_CHECKOUT_URL        => 'https://checkout.test/retry',
+				Status_Mapper::META_INTENT_AMOUNT_CENTS => 2500,
+				Status_Mapper::META_INTENT_CURRENCY     => (string) $stored,
+			)
+		);
+		$retry_result = $invoke_existing( $retry_order, $lookup_failed, 2500 );
+		expect_same( $expected, $retry_result['result'], 'Unexpected retry result for stored currency "' . $stored . '".' );
+	}
 
 	// The webhook lookup must only return an order that owns the intent.
 	$owner     = new \WC_Order( 801, array( Status_Mapper::META_INTENT_ID => 'intent-owned' ) );
