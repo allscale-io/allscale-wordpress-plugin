@@ -70,7 +70,7 @@ Catalogued during the initial 0.1.x review (2026-05-20).
 | 7 | **Currency limited to 9 fiats; no admin signal when unsupported.** | The skill still defines only 9 supported fiats, so we keep parity. Added: an admin notice (and an inline notice on the settings page) when the store currency is unsupported, and an optional "native USDT pricing" toggle for crypto-first stores using `stable_coin`. |
 | 8 | **Block checkout integration is minimal** (renders label + description only). | Carried forward as-is. Out of scope; revisit in a future release. |
 | 9 | **README ZIP download link uses GitHub-relative path** (breaks outside github.com). | Replaced with an absolute URL. |
-| 10 | **`wc_get_orders` meta lookup** is slow at scale on legacy CPT storage. | HPOS is the documented requirement; lookup remains as-is, documented in code. |
+| 10 | **`wc_get_orders` meta lookup** is slow at scale on legacy CPT storage. | HPOS is recommended for speed, not required. The lookup uses `meta_key`/`meta_value` (WooCommerce ignores `meta_query` on posts storage) and verifies that the returned order owns the intent. |
 
 ---
 

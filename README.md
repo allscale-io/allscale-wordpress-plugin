@@ -14,7 +14,7 @@ A WordPress plugin (built as a WooCommerce payment gateway) that lets merchants 
 >
 > Details: [PHP security advisory](https://www.php.net/archive/2026.php#2026-10-21-5) · [GHSA-w8hw-w9fx-j79w](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (CVE-2026-109618) · [GHSA-6wmf-4rv5-p3rp](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (CVE-2026-109619)
 
-> **Status:** stable (v1.0.1). Passed WordPress.org Plugin Check and is approved for the plugin directory.
+> **Status:** stable (v1.0.2). Passed WordPress.org Plugin Check and is approved for the plugin directory.
 
 ---
 
@@ -109,7 +109,7 @@ If your store currency isn't in this list, the plugin shows a warning in setting
 
 - **No automatic refunds.** Allscale is non-custodial — funds settle directly to your wallet, so there's nothing for the plugin to refund. Refund manually from your wallet and update the WC order status. See [Refunds](#refunds).
 - **No subscriptions / recurring payments.** The Allscale API only exposes one-shot checkout intents. WC Subscriptions integration is not supported.
-- **No multi-currency selection at checkout.** The store currency is fixed in WC settings; the customer can't pick a different one. The customer DOES pick which crypto wallet / chain to pay from on the Allscale-hosted page.
+- **No multi-currency selection at checkout.** Payments are always requested in the WooCommerce order's own currency, which must be one Allscale supports. The customer DOES pick which crypto wallet / chain to pay from on the Allscale-hosted page.
 - **Webhook URL is dashboard-only.** The Allscale API doesn't expose any endpoint to register webhook URLs programmatically — the merchant must paste the URL into their Allscale dashboard manually.
 - **Minimum payment: 0.10 USDT** (or its equivalent in the store currency after FX). Orders below this are rejected by the API.
 

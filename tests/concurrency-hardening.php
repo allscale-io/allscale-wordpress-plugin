@@ -81,6 +81,12 @@ namespace {
 			return $this->status;
 		}
 
+		public $currency = 'USD';
+
+		public function get_currency( $context = 'view' ) {
+			return $this->currency;
+		}
+
 		public function get_total() {
 			return $this->total;
 		}
@@ -105,8 +111,9 @@ namespace {
 		}
 
 		public function update_status( $status, $note = '' ) {
+			$changed      = $this->status !== $status;
 			$this->status = $status;
-			if ( $note !== '' ) {
+			if ( $note !== '' && $changed ) { // WooCommerce only records the note on a transition.
 				$this->notes[] = $note;
 			}
 		}
@@ -212,6 +219,18 @@ namespace {
 
 	function do_action( $hook, ...$args ) {
 	}
+
+	// Stands in for the order query: tests set the rows it returns per meta key.
+	$GLOBALS['allscale_test_orders'] = array();
+
+	function wc_get_orders( $args ) {
+		if ( isset( $args['meta_query'] ) ) {
+			throw new \RuntimeException( 'meta_query is dropped on posts order storage and must not be used.' );
+		}
+		return isset( $GLOBALS['allscale_test_orders'][ $args['meta_key'] ] )
+			? $GLOBALS['allscale_test_orders'][ $args['meta_key'] ]
+			: array();
+	}
 }
 
 namespace Allscale\Checkout\Tests {
@@ -222,6 +241,7 @@ namespace Allscale\Checkout\Tests {
 	use Allscale\Checkout\Logger;
 	use Allscale\Checkout\Status_Codes;
 	use Allscale\Checkout\Status_Mapper;
+	use Allscale\Checkout\Webhook_Handler;
 
 	require_once dirname( __DIR__ ) . '/includes/class-api-result.php';
 	require_once dirname( __DIR__ ) . '/includes/class-logger.php';
@@ -230,6 +250,9 @@ namespace Allscale\Checkout\Tests {
 	require_once dirname( __DIR__ ) . '/includes/class-status-mapper.php';
 	require_once dirname( __DIR__ ) . '/includes/class-atomic-lock.php';
 	require_once dirname( __DIR__ ) . '/includes/class-gateway.php';
+	require_once dirname( __DIR__ ) . '/includes/class-currency.php';
+	require_once dirname( __DIR__ ) . '/includes/class-error-messages.php';
+	require_once dirname( __DIR__ ) . '/includes/class-webhook-handler.php';
 
 	function expect_same( $expected, $actual, $message ) {
 		if ( $expected !== $actual ) {
@@ -462,6 +485,78 @@ namespace Allscale\Checkout\Tests {
 		$logger
 	);
 	expect_same( true, $full_amount_order->is_paid(), 'A CONFIRMED status with the full amount must complete the order.' );
+
+	// A payment priced in another currency must never complete the order.
+	$currency_context = array(
+		'intent_id'  => 'intent-hkd',
+		'tx_hash'    => 'tx-hkd',
+		'paid_cents' => 2500,
+		'currency'   => 57,
+	);
+	$currency_order = new \WC_Order( 707, array(), false, 'pending', 25 );
+	Status_Mapper::apply( $currency_order, Status_Codes::CONFIRMED, $currency_context, $logger );
+	expect_same( false, $currency_order->is_paid(), 'A payment in another currency must not complete the order.' );
+	expect_same( 'on-hold', $currency_order->get_status(), 'A payment in another currency must hold the order.' );
+	expect_same(
+		Status_Codes::PENDING_MANUAL_OPERATION,
+		$currency_order->get_meta( Status_Mapper::META_STATUS ),
+		'A payment in another currency must not be displayed as confirmed.'
+	);
+	Status_Mapper::apply( $currency_order, Status_Codes::CONFIRMED, $currency_context, $logger );
+	expect_same( 1, count( $currency_order->get_notes() ), 'Repeating a currency mismatch must not add another note.' );
+	Status_Mapper::apply( $currency_order, Status_Codes::CANCELED, array( 'intent_id' => 'intent-other' ), $logger );
+	expect_same( 'on-hold', $currency_order->get_status(), 'A cancel event must not cancel an order holding funds in another currency.' );
+
+	foreach ( array( 1, null ) as $accepted ) {
+		$accepted_order = new \WC_Order( 708, array(), false, 'pending', 25 );
+		Status_Mapper::apply( $accepted_order, Status_Codes::CONFIRMED, array_merge( $currency_context, array( 'currency' => $accepted ) ), $logger );
+		expect_same( true, $accepted_order->is_paid(), 'The order currency and stable-coin pricing must both complete the order.' );
+	}
+
+	$other_currency_result = $invoke_existing(
+		$active_order,
+		new Test_Api_Client( Api_Result::ok( array( 'status' => Status_Codes::PAYING, 'amount_cents' => 2500, 'currency' => 57 ) ) ),
+		2500
+	);
+	expect_same( 'failure', $other_currency_result['result'], 'An active intent in another currency must not be reused.' );
+
+	$confirmed_result = $invoke_existing(
+		$active_order,
+		new Test_Api_Client( Api_Result::ok( array( 'status' => Status_Codes::CONFIRMED, 'amount_cents' => 2500, 'currency' => 57 ) ) ),
+		2500
+	);
+	expect_same( 'https://store.test/order/101', $confirmed_result['redirect'], 'A confirmed intent must go to the thank-you page, which holds a mismatch.' );
+
+	// When the details lookup fails, the stored URL is reused only if the
+	// currency recorded at creation is known to be right.
+	$lookup_failed = new Test_Api_Client( Api_Result::ok( null ) );
+	foreach ( array( '' => 'failure', '57' => 'failure', '1' => 'success', '0' => 'success' ) as $stored => $expected ) {
+		$retry_order = new \WC_Order(
+			709,
+			array(
+				Status_Mapper::META_INTENT_ID           => 'intent-retry',
+				Status_Mapper::META_CHECKOUT_URL        => 'https://checkout.test/retry',
+				Status_Mapper::META_INTENT_AMOUNT_CENTS => 2500,
+				Status_Mapper::META_INTENT_CURRENCY     => (string) $stored,
+			)
+		);
+		$retry_result = $invoke_existing( $retry_order, $lookup_failed, 2500 );
+		expect_same( $expected, $retry_result['result'], 'Unexpected retry result for stored currency "' . $stored . '".' );
+	}
+
+	// The webhook lookup must only return an order that owns the intent.
+	$owner     = new \WC_Order( 801, array( Status_Mapper::META_INTENT_ID => 'intent-owned' ) );
+	$prior     = new \WC_Order( 802, array( Status_Mapper::META_PRIOR_INTENT_ID => array( 'intent-prior' ) ) );
+	$unrelated = new \WC_Order( 803 );
+	$GLOBALS['allscale_test_orders'] = array(
+		Status_Mapper::META_INTENT_ID       => array( $owner ),
+		Status_Mapper::META_PRIOR_INTENT_ID => array( $prior ),
+	);
+	expect_same( $owner, Webhook_Handler::find_order_by_intent( 'intent-owned' ), 'The owning order must be found.' );
+	expect_same( $prior, Webhook_Handler::find_order_by_intent( 'intent-prior' ), 'A superseded intent must still find its order.' );
+	expect_same( null, Webhook_Handler::find_order_by_intent( '' ), 'An empty intent id must not match an order.' );
+	$GLOBALS['allscale_test_orders'] = array( Status_Mapper::META_INTENT_ID => array( $unrelated ) );
+	expect_same( null, Webhook_Handler::find_order_by_intent( 'intent-owned' ), 'An order that does not own the intent must be rejected.' );
 
 	echo "Concurrency hardening tests passed.\n";
 }
