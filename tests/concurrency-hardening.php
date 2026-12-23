@@ -251,6 +251,7 @@ namespace Allscale\Checkout\Tests {
 	require_once dirname( __DIR__ ) . '/includes/class-atomic-lock.php';
 	require_once dirname( __DIR__ ) . '/includes/class-gateway.php';
 	require_once dirname( __DIR__ ) . '/includes/class-currency.php';
+	require_once dirname( __DIR__ ) . '/includes/class-error-messages.php';
 	require_once dirname( __DIR__ ) . '/includes/class-webhook-handler.php';
 
 	function expect_same( $expected, $actual, $message ) {
