@@ -1,8 +1,8 @@
 <?php
 /**
- * Allscale checkout-intent status codes and helpers.
+ * AllScale checkout-intent status codes and helpers.
  *
- * Source of truth: the Allscale checkout skill status enum table.
+ * Source of truth: the AllScale checkout skill status enum table.
  *
  * @package Allscale\Checkout
  */
@@ -34,7 +34,7 @@ final class Status_Codes {
 	/**
 	 * Whether the status is terminal (no further transitions expected).
 	 *
-	 * @param int $status Allscale status integer.
+	 * @param int $status AllScale status integer.
 	 * @return bool
 	 */
 	public static function is_terminal( $status ) {
@@ -50,7 +50,7 @@ final class Status_Codes {
 	/**
 	 * Whether the status represents a successful payment.
 	 *
-	 * @param int $status Allscale status integer.
+	 * @param int $status AllScale status integer.
 	 * @return bool
 	 */
 	public static function is_success( $status ) {
@@ -60,7 +60,7 @@ final class Status_Codes {
 	/**
 	 * Whether the status represents a payment that won't complete.
 	 *
-	 * @param int $status Allscale status integer.
+	 * @param int $status AllScale status integer.
 	 * @return bool
 	 */
 	public static function is_failure( $status ) {
@@ -75,7 +75,7 @@ final class Status_Codes {
 	/**
 	 * Human-readable label for a status code (i18n-friendly).
 	 *
-	 * @param int $status Allscale status integer.
+	 * @param int $status AllScale status integer.
 	 * @return string Translated label.
 	 */
 	public static function label( $status ) {
@@ -97,7 +97,7 @@ final class Status_Codes {
 		$status = (int) $status;
 		return isset( $labels[ $status ] )
 			? $labels[ $status ]
-			/* translators: %d is the unknown Allscale status integer */
+			/* translators: %d is the unknown AllScale status integer */
 			: sprintf( __( 'Unknown (%d)', 'allscale-checkout' ), $status );
 	}
 }

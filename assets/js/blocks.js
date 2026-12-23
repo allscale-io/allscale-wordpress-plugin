@@ -1,5 +1,5 @@
 /**
- * Block-based checkout — Allscale payment method registration.
+ * Block-based checkout — AllScale payment method registration.
  *
  * Renders the label (with icon + chain badges) and description.
  * Server-side process_payment handles the redirect, so the client side
@@ -19,7 +19,7 @@
 	var settings = (window.wc.wcSettings && window.wc.wcSettings.getSetting)
 		? window.wc.wcSettings.getSetting('allscale_checkout_data', {})
 		: {};
-	var title = decodeEntities(settings.title || 'Pay with Crypto (Allscale)');
+	var title = decodeEntities(settings.title || 'Pay with Crypto (AllScale)');
 	var description = decodeEntities(settings.description || '');
 	var icon = settings.icon || '';
 

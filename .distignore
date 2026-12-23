@@ -11,6 +11,7 @@
 
 # Internal documentation (for devs/AI agents, not merchants)
 docs
+README.md
 
 # WordPress.org marketplace assets — these go to SVN `assets/`, not the
 # plugin install. Excluded so we don't bloat the merchant-facing ZIP with

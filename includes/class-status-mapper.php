@@ -1,6 +1,6 @@
 <?php
 /**
- * Apply an Allscale status to a WooCommerce order.
+ * Apply an AllScale status to a WooCommerce order.
  *
  * One decision table, shared between the webhook handler and the return-URL
  * fallback so both paths produce identical behavior.
@@ -37,7 +37,7 @@ final class Status_Mapper {
 	// Non-unique meta: one row per superseded intent. When the customer
 	// re-enters process_payment (double-click, pay-for-order retry) a fresh
 	// intent replaces META_INTENT_ID, but the old one is still live on the
-	// Allscale side and can still be paid. Keeping every prior id lets the
+	// AllScale side and can still be paid. Keeping every prior id lets the
 	// webhook and the thank-you fallback recognise that payment instead of
 	// dropping it as "no order matches".
 	const META_PRIOR_INTENT_ID      = '_allscale_prior_intent_id';
@@ -55,7 +55,7 @@ final class Status_Mapper {
 	 * Apply a status change to the order.
 	 *
 	 * @param \WC_Order $order   The order.
-	 * @param int       $status  Allscale status integer.
+	 * @param int       $status  AllScale status integer.
 	 * @param array     $context Extra fields from the webhook payload or details endpoint.
 	 *                           Keys: intent_id, tx_hash, paid_cents, currency (enum or null), payment_method_type, chain_id,
 	 *                           actual_paid_amount, service_fee_amount, net_income_amount,
@@ -84,12 +84,12 @@ final class Status_Mapper {
 
 		// Don't touch terminally-finished orders.
 		// `cancelled` is included: if an order was auto-cancelled by WC's
-		// "Hold stock" timeout and Allscale later confirms a payment, we don't
+		// "Hold stock" timeout and AllScale later confirms a payment, we don't
 		// want to re-process — stock was already restored, and the merchant
 		// must intervene manually.
 		if ( in_array( $current_status, array( 'completed', 'refunded', 'cancelled' ), true ) ) {
 			$logger->info(
-				'Skipping Allscale status update on terminal order',
+				'Skipping AllScale status update on terminal order',
 				array(
 					'order_id'       => $order->get_id(),
 					'current_status' => $current_status,
@@ -114,7 +114,7 @@ final class Status_Mapper {
 		$source  = isset( $context['source'] ) ? (string) $context['source'] : 'unknown';
 
 		$logger->info(
-			'Applying Allscale status to order',
+			'Applying AllScale status to order',
 			array(
 				'order_id' => $order->get_id(),
 				'status'   => $status,
@@ -126,21 +126,21 @@ final class Status_Mapper {
 		switch ( $status ) {
 			case Status_Codes::CREATED:
 				$order->add_order_note(
-					__( 'Allscale: checkout intent created.', 'allscale-checkout' )
+					__( 'AllScale: checkout intent created.', 'allscale-checkout' )
 				);
 				$order->save();
 				return;
 
 			case Status_Codes::PAYING:
 				$order->add_order_note(
-					__( 'Allscale: customer is on the checkout page.', 'allscale-checkout' )
+					__( 'AllScale: customer is on the checkout page.', 'allscale-checkout' )
 				);
 				$order->save();
 				return;
 
 			case Status_Codes::TEMP_WALLET_RECEIVED:
 				$order->add_order_note(
-					__( 'Allscale: deposit wallet assigned for the payment.', 'allscale-checkout' )
+					__( 'AllScale: deposit wallet assigned for the payment.', 'allscale-checkout' )
 				);
 				$order->save();
 				return;
@@ -149,21 +149,21 @@ final class Status_Mapper {
 				if ( $current_status !== 'on-hold' ) {
 					$order->update_status(
 						'on-hold',
-						__( 'Allscale: pending manual review.', 'allscale-checkout' )
+						__( 'AllScale: pending manual review.', 'allscale-checkout' )
 					);
 				}
 				return;
 
 			case Status_Codes::SEND_BACK:
 				$order->add_order_note(
-					__( 'Allscale: refund in progress on the Allscale side.', 'allscale-checkout' )
+					__( 'AllScale: refund in progress on the AllScale side.', 'allscale-checkout' )
 				);
 				$order->save();
 				return;
 
 			case Status_Codes::ON_CHAIN:
 				$order->add_order_note(
-					__( 'Allscale: transaction detected on-chain, awaiting confirmation.', 'allscale-checkout' )
+					__( 'AllScale: transaction detected on-chain, awaiting confirmation.', 'allscale-checkout' )
 				);
 				$order->save();
 				return;
@@ -176,7 +176,7 @@ final class Status_Mapper {
 				if ( $current_status !== 'failed' ) {
 					$order->update_status(
 						'failed',
-						__( 'Allscale: payment failed.', 'allscale-checkout' )
+						__( 'AllScale: payment failed.', 'allscale-checkout' )
 					);
 				}
 				return;
@@ -185,7 +185,7 @@ final class Status_Mapper {
 				if ( $current_status !== 'failed' ) {
 					$order->update_status(
 						'failed',
-						__( 'Allscale: payment rejected by compliance check (KYT).', 'allscale-checkout' )
+						__( 'AllScale: payment rejected by compliance check (KYT).', 'allscale-checkout' )
 					);
 				}
 				return;
@@ -197,7 +197,7 @@ final class Status_Mapper {
 						'on-hold',
 						sprintf(
 							/* translators: %d is the amount received, in cents */
-							__( 'Allscale: payment underpaid. Received %d cents.', 'allscale-checkout' ),
+							__( 'AllScale: payment underpaid. Received %d cents.', 'allscale-checkout' ),
 							$paid_cents
 						)
 					);
@@ -208,7 +208,7 @@ final class Status_Mapper {
 				if ( $current_status !== 'cancelled' ) {
 					$order->update_status(
 						'cancelled',
-						__( 'Allscale: payment canceled by the customer.', 'allscale-checkout' )
+						__( 'AllScale: payment canceled by the customer.', 'allscale-checkout' )
 					);
 				}
 				return;
@@ -217,14 +217,14 @@ final class Status_Mapper {
 				if ( $current_status !== 'cancelled' ) {
 					$order->update_status(
 						'cancelled',
-						__( 'Allscale: payment intent timed out without a transaction.', 'allscale-checkout' )
+						__( 'AllScale: payment intent timed out without a transaction.', 'allscale-checkout' )
 					);
 				}
 				return;
 
 			default:
 				$logger->warning(
-					'Unmapped Allscale status; ignoring',
+					'Unmapped AllScale status; ignoring',
 					array(
 						'order_id' => $order->get_id(),
 						'status'   => $status,
@@ -258,7 +258,7 @@ final class Status_Mapper {
 			$order->update_meta_data( self::META_STATUS, Status_Codes::PENDING_MANUAL_OPERATION );
 			$order->update_status(
 				'on-hold',
-				__( 'Allscale: payment reported as confirmed, but no paid amount was provided. Verify the payment in your Allscale dashboard before fulfilling.', 'allscale-checkout' )
+				__( 'AllScale: payment reported as confirmed, but no paid amount was provided. Verify the payment in your AllScale dashboard before fulfilling.', 'allscale-checkout' )
 			);
 			$logger->warning(
 				'CONFIRMED status without a paid amount; order placed on hold',
@@ -286,8 +286,8 @@ final class Status_Mapper {
 			if ( $is_new ) {
 				$order->add_order_note(
 					sprintf(
-						/* translators: 1: order currency code, 2: Allscale currency number of the payment */
-						__( 'Allscale: payment currency mismatch. The order is in %1$s, but the payment was priced in another currency (Allscale currency code %2$d). Verify the payment in your Allscale dashboard before fulfilling.', 'allscale-checkout' ),
+						/* translators: 1: order currency code, 2: AllScale currency number of the payment */
+						__( 'AllScale: payment currency mismatch. The order is in %1$s, but the payment was priced in another currency (AllScale currency code %2$d). Verify the payment in your AllScale dashboard before fulfilling.', 'allscale-checkout' ),
 						$order->get_currency( 'edit' ),
 						$currency
 					)
@@ -332,7 +332,7 @@ final class Status_Mapper {
 				'on-hold',
 				sprintf(
 					/* translators: 1: expected cents, 2: received cents */
-					__( 'Allscale: payment amount mismatch. Expected %1$d cents, received %2$d cents.', 'allscale-checkout' ),
+					__( 'AllScale: payment amount mismatch. Expected %1$d cents, received %2$d cents.', 'allscale-checkout' ),
 					$expected_cents,
 					$paid_cents
 				)
@@ -351,10 +351,10 @@ final class Status_Mapper {
 			$tx_hash
 				? sprintf(
 					/* translators: %s is the on-chain transaction hash */
-					__( 'Allscale payment confirmed. Tx: %s', 'allscale-checkout' ),
+					__( 'AllScale payment confirmed. Tx: %s', 'allscale-checkout' ),
 					$tx_hash
 				)
-				: __( 'Allscale payment confirmed.', 'allscale-checkout' )
+				: __( 'AllScale payment confirmed.', 'allscale-checkout' )
 		);
 	}
 
@@ -405,8 +405,8 @@ final class Status_Mapper {
 		}
 		$order->add_order_note(
 			sprintf(
-				/* translators: 1: Allscale intent id, 2: transaction hash */
-				__( 'Allscale: possible duplicate payment received. Intent: %1$s; transaction: %2$s. Review and refund manually if necessary.', 'allscale-checkout' ),
+				/* translators: 1: AllScale intent id, 2: transaction hash */
+				__( 'AllScale: possible duplicate payment received. Intent: %1$s; transaction: %2$s. Review and refund manually if necessary.', 'allscale-checkout' ),
 				$incoming_intent_id !== '' ? $incoming_intent_id : __( 'unknown', 'allscale-checkout' ),
 				$incoming_tx_hash !== '' ? $incoming_tx_hash : __( 'unknown', 'allscale-checkout' )
 			)
@@ -454,8 +454,8 @@ final class Status_Mapper {
 		$tx_hash    = isset( $context['tx_hash'] ) ? (string) $context['tx_hash'] : '';
 		$order->add_order_note(
 			sprintf(
-				/* translators: 1: received cents, 2: Allscale intent id, 3: transaction hash */
-				__( 'Allscale: payment confirmed after this order was cancelled. Received %1$d cents; intent: %2$s; transaction: %3$s. The order was not fulfilled automatically—review stock and refund or fulfil manually.', 'allscale-checkout' ),
+				/* translators: 1: received cents, 2: AllScale intent id, 3: transaction hash */
+				__( 'AllScale: payment confirmed after this order was cancelled. Received %1$d cents; intent: %2$s; transaction: %3$s. The order was not fulfilled automatically—review stock and refund or fulfil manually.', 'allscale-checkout' ),
 				$paid_cents,
 				$incoming_intent_id !== '' ? $incoming_intent_id : __( 'unknown', 'allscale-checkout' ),
 				$tx_hash !== '' ? $tx_hash : __( 'unknown', 'allscale-checkout' )
@@ -482,7 +482,7 @@ final class Status_Mapper {
 	 * TIMEOUT webhook, we log and ignore it rather than reverting a paid order.
 	 *
 	 * @param \WC_Order $order  Order.
-	 * @param int       $status Incoming Allscale status.
+	 * @param int       $status Incoming AllScale status.
 	 * @param Logger    $logger Logger.
 	 * @return bool True if the order was paid and the caller should bail.
 	 */
@@ -513,7 +513,7 @@ final class Status_Mapper {
 	}
 
 	/**
-	 * The intent amount, in cents, from an Allscale intent object.
+	 * The intent amount, in cents, from an AllScale intent object.
 	 *
 	 * Mirrors the backend's resolve_webhook_amount_cents(): fiat-priced intents
 	 * carry amount_cents; stable-coin-priced intents return amount_cents = null
@@ -543,7 +543,7 @@ final class Status_Mapper {
 	}
 
 	/**
-	 * The fiat currency enum an Allscale intent was priced in.
+	 * The fiat currency enum an AllScale intent was priced in.
 	 *
 	 * @param array $data Webhook payload or intent details payload.
 	 * @return int|null Null when the intent is priced natively in a stable coin.
@@ -560,7 +560,7 @@ final class Status_Mapper {
 	 * a currency switcher cannot influence the check.
 	 *
 	 * @param \WC_Order $order    Order.
-	 * @param int|null  $currency Allscale currency enum, or null for stable-coin pricing.
+	 * @param int|null  $currency AllScale currency enum, or null for stable-coin pricing.
 	 * @return bool
 	 */
 	public static function currency_matches( \WC_Order $order, $currency ) {
@@ -599,7 +599,7 @@ final class Status_Mapper {
 	 * Persist webhook/details metadata to order meta.
 	 *
 	 * @param \WC_Order $order  Order.
-	 * @param int       $status Allscale status integer.
+	 * @param int       $status AllScale status integer.
 	 * @param array     $ctx    Context.
 	 */
 	private static function persist_meta( \WC_Order $order, $status, array $ctx ) {

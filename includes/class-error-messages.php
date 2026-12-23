@@ -1,8 +1,8 @@
 <?php
 /**
- * Maps Allscale error codes to localized user-facing copy.
+ * Maps AllScale error codes to localized user-facing copy.
  *
- * Source of truth: the Allscale checkout skill error-codes table and the
+ * Source of truth: the AllScale checkout skill error-codes table and the
  * Step 4.5 credential-validation messages.
  *
  * @package Allscale\Checkout
@@ -29,7 +29,7 @@ final class Error_Messages {
 	/**
 	 * Friendly copy intended for the merchant in the admin UI.
 	 *
-	 * @param int|null    $code           Allscale error code, or null when unknown.
+	 * @param int|null    $code           AllScale error code, or null when unknown.
 	 * @param string|null $fallback_text  Backend error text to use if the code isn't mapped.
 	 * @return string Localized, user-facing copy.
 	 */
@@ -39,42 +39,42 @@ final class Error_Messages {
 		switch ( $code ) {
 			case self::BAD_SIGNATURE:
 				return __(
-					'The API secret is incorrect — re-copy it from your Allscale dashboard.',
+					'The API secret is incorrect — re-copy it from your AllScale dashboard.',
 					'allscale-checkout'
 				);
 			case self::AUTH_MISSING:
 				return __(
-					"The API key isn't recognized. Double-check it in your Allscale dashboard.",
+					"The API key isn't recognized. Double-check it in your AllScale dashboard.",
 					'allscale-checkout'
 				);
 			case self::FORBIDDEN:
 				return __(
-					"Allscale's IP allowlist rejected this server. Add your server's outbound IP to your Allscale API settings.",
+					"AllScale's IP allowlist rejected this server. Add your server's outbound IP to your AllScale API settings.",
 					'allscale-checkout'
 				);
 			case self::RATE_LIMITED:
 				return __(
-					'Allscale rate-limited the request. Try again in a moment.',
+					'AllScale rate-limited the request. Try again in a moment.',
 					'allscale-checkout'
 				);
 			case self::VALIDATION:
 				return __(
-					'Allscale rejected the request as invalid. Check the order details and try again.',
+					'AllScale rejected the request as invalid. Check the order details and try again.',
 					'allscale-checkout'
 				);
 			case self::INTENT_NOT_FOUND:
 				return __(
-					'Allscale could not find this checkout intent.',
+					'AllScale could not find this checkout intent.',
 					'allscale-checkout'
 				);
 			case self::INTENT_CREATE_FAILED:
 				return __(
-					'Allscale could not create the checkout intent. Try again, or check WooCommerce logs.',
+					'AllScale could not create the checkout intent. Try again, or check WooCommerce logs.',
 					'allscale-checkout'
 				);
 			case self::INTERNAL:
 				return __(
-					'Allscale returned an internal error. Try again in a moment.',
+					'AllScale returned an internal error. Try again in a moment.',
 					'allscale-checkout'
 				);
 		}
@@ -84,7 +84,7 @@ final class Error_Messages {
 		}
 
 		return __(
-			'Allscale returned an error. Please try again, or check WooCommerce logs.',
+			'AllScale returned an error. Please try again, or check WooCommerce logs.',
 			'allscale-checkout'
 		);
 	}
@@ -92,7 +92,7 @@ final class Error_Messages {
 	/**
 	 * Copy intended for the customer at checkout (less technical).
 	 *
-	 * @param int|null $code Allscale error code.
+	 * @param int|null $code AllScale error code.
 	 * @return string
 	 */
 	public static function for_customer( $code ) {

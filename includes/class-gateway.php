@@ -1,6 +1,6 @@
 <?php
 /**
- * The WooCommerce payment gateway for Allscale Checkout.
+ * The WooCommerce payment gateway for AllScale Checkout.
  *
  * @package Allscale\Checkout
  */
@@ -21,9 +21,9 @@ class Gateway extends \WC_Payment_Gateway {
 
 	public function __construct() {
 		$this->id                 = self::ID;
-		$this->method_title       = __( 'Allscale Checkout', 'allscale-checkout' );
+		$this->method_title       = __( 'AllScale Checkout', 'allscale-checkout' );
 		$this->method_description = __(
-			'Accept crypto payments — 0.6% fees with a $0.10 minimum, instant USDT settlement to your own wallet. Non-custodial: funds go directly to your wallet and are never held by a third party. Requires a free Allscale account.',
+			'Accept crypto payments — 0.6% fees with a $0.10 minimum, instant USDT settlement to your own wallet. Non-custodial: funds go directly to your wallet and are never held by a third party. Requires a free AllScale account.',
 			'allscale-checkout'
 		);
 		$this->has_fields         = false;
@@ -57,14 +57,14 @@ class Gateway extends \WC_Payment_Gateway {
 			'enabled'              => array(
 				'title'   => __( 'Enable/Disable', 'allscale-checkout' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Enable Allscale Checkout', 'allscale-checkout' ),
+				'label'   => __( 'Enable AllScale Checkout', 'allscale-checkout' ),
 				'default' => 'no',
 			),
 			'title'                => array(
 				'title'       => __( 'Title shown to customers', 'allscale-checkout' ),
 				'type'        => 'text',
 				'description' => __( 'This appears in the payment method list at checkout.', 'allscale-checkout' ),
-				'default'     => __( 'Pay with Crypto (Allscale)', 'allscale-checkout' ),
+				'default'     => __( 'Pay with Crypto (AllScale)', 'allscale-checkout' ),
 				'desc_tip'    => true,
 			),
 			'description'          => array(
@@ -217,13 +217,13 @@ class Gateway extends \WC_Payment_Gateway {
 		}
 
 		$amount_cents = (int) round( (float) $order->get_total() * 100 );
-		// Allscale's documented minimum is 0.10 USDT. We can't precisely
+		// AllScale's documented minimum is 0.10 USDT. We can't precisely
 		// convert fiat → USDT without a live rate, so this is a sanity floor;
 		// the API will return a specific error for anything that still falls
 		// below the actual minimum after FX conversion.
 		if ( $amount_cents < 10 ) {
 			wc_add_notice(
-				__( 'Order total is too small for Allscale (minimum is 0.10 USDT, or its equivalent in your store currency).', 'allscale-checkout' ),
+				__( 'Order total is too small for AllScale (minimum is 0.10 USDT, or its equivalent in your store currency).', 'allscale-checkout' ),
 				'error'
 			);
 			return array( 'result' => 'failure' );
@@ -241,7 +241,7 @@ class Gateway extends \WC_Payment_Gateway {
 				wc_add_notice(
 					sprintf(
 						/* translators: %s is the unsupported ISO currency code */
-						__( 'Currency %s is not supported by Allscale.', 'allscale-checkout' ),
+						__( 'Currency %s is not supported by AllScale.', 'allscale-checkout' ),
 						esc_html( $currency_iso )
 					),
 					'error'
@@ -312,7 +312,7 @@ class Gateway extends \WC_Payment_Gateway {
 		}
 
 		// A retry (double-click, pay-for-order) reaches here with an intent
-		// already on the order. That intent is still live on Allscale and the
+		// already on the order. That intent is still live on AllScale and the
 		// customer may still pay it, so archive it rather than overwrite it —
 		// Webhook_Handler::find_order_by_intent and handle_thankyou both look
 		// through the archived ids.
@@ -347,7 +347,7 @@ class Gateway extends \WC_Payment_Gateway {
 	 * ended without receiving funds and can safely be superseded.
 	 *
 	 * @param \WC_Order  $order        Order being paid.
-	 * @param Api_Client $api          Allscale API client.
+	 * @param Api_Client $api          AllScale API client.
 	 * @param int        $amount_cents Current order total in cents.
 	 * @param Logger     $logger       Logger.
 	 * @return array|false Checkout result, or false when a new intent may be created.
@@ -517,7 +517,7 @@ class Gateway extends \WC_Payment_Gateway {
 	/**
 	 * Return-URL fallback. Runs when the customer lands on the thank-you page.
 	 *
-	 * Reads the full intent details from Allscale (status endpoint returns a
+	 * Reads the full intent details from AllScale (status endpoint returns a
 	 * bare integer so it can't tell us tx_hash or paid amount), then routes
 	 * through Status_Mapper just like the webhook does.
 	 *
@@ -595,7 +595,7 @@ class Gateway extends \WC_Payment_Gateway {
 	}
 
 	/**
-	 * Every Allscale intent id ever attached to the order — current first,
+	 * Every AllScale intent id ever attached to the order — current first,
 	 * then superseded ones, then the legacy 0.1.x key.
 	 *
 	 * @param \WC_Order $order Order.
@@ -639,7 +639,7 @@ class Gateway extends \WC_Payment_Gateway {
 				$body = sprintf(
 					/* translators: 1: USDT amount, 2: coin symbol */
 					__( 'We received your payment of %1$s %2$s.', 'allscale-checkout' ),
-					$amount_coins,
+					Currency::trim_amount( $amount_coins ),
 					$coin_symbol
 				);
 			} else {
@@ -718,7 +718,7 @@ class Gateway extends \WC_Payment_Gateway {
 	}
 
 	/**
-	 * Build the order_description we send to Allscale.
+	 * Build the order_description we send to AllScale.
 	 *
 	 * Uses mb_strimwidth so multi-byte product names (CJK, emoji) don't get
 	 * sliced mid-character.

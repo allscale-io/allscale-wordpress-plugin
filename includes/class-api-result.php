@@ -28,13 +28,13 @@ final class Api_Result {
 	 */
 	public $data;
 
-	/** @var int|null Allscale error code. */
+	/** @var int|null AllScale error code. */
 	public $error_code;
 
-	/** @var string|null Allscale error message verbatim. */
+	/** @var string|null AllScale error message verbatim. */
 	public $error_message;
 
-	/** @var string|null Allscale request id (for log correlation). */
+	/** @var string|null AllScale request id (for log correlation). */
 	public $request_id;
 
 	/** @var int|null HTTP status code. */
@@ -58,8 +58,8 @@ final class Api_Result {
 	}
 
 	/**
-	 * @param int|null    $error_code    Allscale error code.
-	 * @param string|null $error_message Allscale error message.
+	 * @param int|null    $error_code    AllScale error code.
+	 * @param string|null $error_message AllScale error message.
 	 * @param string|null $request_id    Request id from the API.
 	 * @param int|null    $http_status   HTTP status code.
 	 */
