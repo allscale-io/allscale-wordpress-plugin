@@ -3,7 +3,7 @@ Contributors: allscaleio
 Tags: woocommerce, payment gateway, crypto, usdt, stablecoin
 Requires at least: 6.8
 Tested up to: 7.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -116,6 +116,11 @@ USD, AUD, CAD, CNY, EUR, GBP, HKD, JPY, SGD. You can also enable **native USDT p
 
 == Changelog ==
 
+= 1.0.2 =
+* **Security hardening: a payment webhook is only applied to the order that owns the payment.** The order lookup now works on both High-Performance Order Storage and legacy (posts) order storage, and the matched order is verified before anything is changed.
+* **Security hardening: payments are requested and verified in the order's own currency.** Paying an existing order while a currency switcher is active no longer uses the visitor's selected currency. A confirmed payment priced in a different currency is placed on hold for merchant review.
+* Upgrading from the 1.0.1 build distributed on WordPress.org also brings all of the changes listed under 1.0.1 below. Rotate your Allscale API secret after upgrading.
+
 = 1.0.1 =
 * **Security hardening: a webhook without a `status` is no longer assumed to be a confirmed payment.** Allscale sends `status` = 20 on every payment webhook; if a signed payload arrives without one, the plugin now reads the intent's status from the details endpoint (and asks Allscale to retry if that lookup fails) instead of defaulting to Confirmed.
 * **Fix: payment retries no longer create concurrent payable intents.** Intent inspection and creation now run under an atomic order lock. Active intents reuse their original checkout URL and amount; only terminal no-payment intents may be superseded. Historical intent IDs remain searchable, and a second confirmed intent is flagged in order meta and notes for merchant reconciliation instead of being silently ignored.
@@ -181,6 +186,9 @@ Major changes vs the prior 0.1.x community beta:
 * Full i18n with text domain `allscale-checkout`.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Security release. Requires PHP 8.2, WordPress 6.8 and WooCommerce 10.5. Rotate your Allscale API secret after upgrading.
 
 = 1.0.1 =
 Security release. Requires PHP 8.2, WordPress 6.8 and WooCommerce 10.5. Rotate your Allscale API secret after upgrading.

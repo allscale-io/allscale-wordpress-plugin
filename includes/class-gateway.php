@@ -149,8 +149,11 @@ class Gateway extends \WC_Payment_Gateway {
 			return true;
 		}
 
-		$store_currency = get_woocommerce_currency();
-		return Currency::is_supported( $store_currency );
+		// When paying an existing order, its own currency is what gets charged.
+		$order_id = absint( get_query_var( 'order-pay' ) );
+		$order    = $order_id > 0 ? wc_get_order( $order_id ) : null;
+		$currency = $order instanceof \WC_Order ? (string) $order->get_currency() : get_woocommerce_currency();
+		return Currency::is_supported( $currency );
 	}
 
 	// ----------------------------------------------------------------------
@@ -229,7 +232,10 @@ class Gateway extends \WC_Payment_Gateway {
 		$use_stable_coin = ( 'yes' === $this->get_option( 'use_stable_coin_pricing' ) );
 
 		if ( ! $use_stable_coin ) {
-			$currency_iso  = get_woocommerce_currency();
+			// The order's own currency, not get_woocommerce_currency(): the latter
+			// follows the visitor's session when a currency switcher is active,
+			// while the amount above always comes from the order.
+			$currency_iso  = (string) $order->get_currency();
 			$currency_enum = Currency::to_enum( $currency_iso );
 			if ( $currency_enum === null ) {
 				wc_add_notice(
@@ -430,6 +436,24 @@ class Gateway extends \WC_Payment_Gateway {
 			return false;
 		}
 
+		// Do not send the customer back to an intent priced in another currency:
+		// its payment would be held for review instead of completing the order.
+		if ( ! Status_Mapper::currency_matches( $order, Status_Mapper::intent_currency( $data ) ) ) {
+			$logger->error(
+				'Existing intent currency differs from the order currency',
+				array(
+					'order_id'       => $order->get_id(),
+					'intent_id'      => $intent_id,
+					'order_currency' => $order->get_currency( 'edit' ),
+				)
+			);
+			wc_add_notice(
+				__( 'This order already has a payment in a different currency. Please contact the store.', 'allscale-checkout' ),
+				'error'
+			);
+			return array( 'result' => 'failure' );
+		}
+
 		if ( $status === Status_Codes::CONFIRMED ) {
 			return array(
 				'result'   => 'success',
@@ -523,6 +547,7 @@ class Gateway extends \WC_Payment_Gateway {
 							'intent_id'          => $intent_id,
 							'tx_hash'             => isset( $data['tx_hash'] ) ? (string) $data['tx_hash'] : '',
 							'paid_cents'          => Status_Mapper::intent_amount_cents( $data ),
+							'currency'            => Status_Mapper::intent_currency( $data ),
 							'payment_method_type' => isset( $data['payment_method_type'] ) ? (int) $data['payment_method_type'] : null,
 							'chain_id'            => isset( $data['chain_id'] ) ? (int) $data['chain_id'] : null,
 							'coin_symbol'         => isset( $data['coin_symbol'] ) ? (string) $data['coin_symbol'] : '',

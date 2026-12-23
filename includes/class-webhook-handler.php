@@ -182,6 +182,7 @@ final class Webhook_Handler {
 			'intent_id'          => $intent_id,
 			'tx_hash'             => isset( $payload['tx_hash'] ) ? (string) $payload['tx_hash'] : '',
 			'paid_cents'          => Status_Mapper::intent_amount_cents( $payload ),
+			'currency'            => Status_Mapper::intent_currency( $payload ),
 			'payment_method_type' => isset( $payload['payment_method_type'] ) ? (int) $payload['payment_method_type'] : null,
 			'chain_id'            => isset( $payload['chain_id'] ) ? (int) $payload['chain_id'] : null,
 			'coin_symbol'         => isset( $payload['coin_symbol'] ) ? (string) $payload['coin_symbol'] : '',
@@ -189,10 +190,12 @@ final class Webhook_Handler {
 			'source'              => 'webhook',
 		);
 
-		// A CONFIRMED callback must carry the paid amount so the mapper can check
-		// it against the order total. If the webhook omitted it, read it from the
-		// intent details endpoint rather than completing an unverified payment.
-		if ( $status === Status_Codes::CONFIRMED && $context['paid_cents'] <= 0 ) {
+		// A CONFIRMED callback must carry the paid amount and its currency so the
+		// mapper can check both against the order. If the webhook omitted either,
+		// read it from the intent details endpoint rather than completing an
+		// unverified payment. (A null currency is an answer: stable-coin pricing.)
+		$has_currency = array_key_exists( 'currency', $payload );
+		if ( $status === Status_Codes::CONFIRMED && ( $context['paid_cents'] <= 0 || ! $has_currency ) ) {
 			if ( $details === null ) {
 				$details = $this->fetch_intent_details( $intent_id );
 			}
@@ -201,7 +204,12 @@ final class Webhook_Handler {
 			}
 			// Stable-coin-priced intents return amount_cents = null here; the
 			// helper recovers the cents from amount_coins.
-			$context['paid_cents'] = Status_Mapper::intent_amount_cents( $details );
+			if ( $context['paid_cents'] <= 0 ) {
+				$context['paid_cents'] = Status_Mapper::intent_amount_cents( $details );
+			}
+			if ( ! $has_currency ) {
+				$context['currency'] = Status_Mapper::intent_currency( $details );
+			}
 		}
 
 		try {
@@ -310,31 +318,34 @@ final class Webhook_Handler {
 	 * @return \WC_Order|null
 	 */
 	public static function find_order_by_intent( $intent_id ) {
-		$orders = wc_get_orders(
-			array(
-				'limit'      => 1,
-				'meta_query' => array(
-					'relation' => 'OR',
-					array(
-						'key'   => Status_Mapper::META_INTENT_ID,
-						'value' => $intent_id,
-					),
-					array(
-						'key'   => Status_Mapper::META_PRIOR_INTENT_ID,
-						'value' => $intent_id,
-					),
-					array(
-						'key'   => '_allscale_checkout_intent_id', // legacy 0.1.x key.
-						'value' => $intent_id,
-					),
-				),
-			)
-		);
-
-		if ( empty( $orders ) ) {
+		$intent_id = (string) $intent_id;
+		if ( $intent_id === '' ) {
 			return null;
 		}
-		$order = $orders[0];
-		return ( $order instanceof \WC_Order ) ? $order : null;
+
+		$meta_keys = array(
+			Status_Mapper::META_INTENT_ID,
+			Status_Mapper::META_PRIOR_INTENT_ID,
+			'_allscale_checkout_intent_id', // legacy 0.1.x key.
+		);
+		foreach ( $meta_keys as $meta_key ) {
+			// Use meta_key/meta_value, never meta_query: WooCommerce drops
+			// meta_query on posts order storage and returns the newest order.
+			$orders = wc_get_orders(
+				array(
+					'limit'      => 1,
+					'meta_key'   => $meta_key,  // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => $intent_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				)
+			);
+			$order  = empty( $orders ) ? null : $orders[0];
+
+			// Whatever the query returned, only accept an order that owns the intent.
+			if ( $order instanceof \WC_Order && in_array( $intent_id, Gateway::intent_ids_for( $order ), true ) ) {
+				return $order;
+			}
+		}
+
+		return null;
 	}
 }

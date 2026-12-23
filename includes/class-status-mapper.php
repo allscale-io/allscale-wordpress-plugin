@@ -54,7 +54,7 @@ final class Status_Mapper {
 	 * @param \WC_Order $order   The order.
 	 * @param int       $status  Allscale status integer.
 	 * @param array     $context Extra fields from the webhook payload or details endpoint.
-	 *                           Keys: intent_id, tx_hash, paid_cents, payment_method_type, chain_id,
+	 *                           Keys: intent_id, tx_hash, paid_cents, currency (enum or null), payment_method_type, chain_id,
 	 *                           actual_paid_amount, service_fee_amount, net_income_amount,
 	 *                           coin_symbol, amount_coins, source ('webhook'|'return_url').
 	 * @param Logger    $logger  Logger.
@@ -262,6 +262,42 @@ final class Status_Mapper {
 				array(
 					'order_id'  => $order->get_id(),
 					'intent_id' => isset( $context['intent_id'] ) ? (string) $context['intent_id'] : '',
+				)
+			);
+			return;
+		}
+
+		// Cents are only comparable in the same currency. Funds did arrive, so
+		// hold the order, and mark the intent so that neither a stale failure
+		// event nor a repeat of this event changes or re-notes it.
+		$currency = isset( $context['currency'] ) ? (int) $context['currency'] : null;
+		if ( ! self::currency_matches( $order, $currency ) ) {
+			$marker = self::unverified_marker( $context );
+			$is_new = ! in_array( $marker, self::unverified_confirmations( $order ), true );
+			if ( $is_new ) {
+				$order->add_meta_data( self::META_UNVERIFIED_CONFIRMATION, $marker, false );
+			}
+			$order->update_meta_data( self::META_STATUS, Status_Codes::PENDING_MANUAL_OPERATION );
+			if ( $is_new || $order->get_status() !== 'on-hold' ) {
+				$order->update_status(
+					'on-hold',
+					sprintf(
+						/* translators: 1: order currency code, 2: Allscale currency number of the payment */
+						__( 'Allscale: payment currency mismatch. The order is in %1$s, but the payment was priced in another currency (Allscale currency code %2$d). Verify the payment in your Allscale dashboard before fulfilling.', 'allscale-checkout' ),
+						$order->get_currency( 'edit' ),
+						$currency
+					)
+				);
+			} else {
+				$order->save();
+			}
+			$logger->warning(
+				'CONFIRMED payment in a different currency; order placed on hold',
+				array(
+					'order_id'       => $order->get_id(),
+					'intent_id'      => isset( $context['intent_id'] ) ? (string) $context['intent_id'] : '',
+					'order_currency' => $order->get_currency( 'edit' ),
+					'currency'       => $currency,
 				)
 			);
 			return;
@@ -501,6 +537,31 @@ final class Status_Mapper {
 			return 0; // Not cent-aligned; treat as unknown rather than truncating.
 		}
 		return (int) $m[1] * 100 + (int) str_pad( $fraction, 2, '0' );
+	}
+
+	/**
+	 * The fiat currency enum an Allscale intent was priced in.
+	 *
+	 * @param array $data Webhook payload or intent details payload.
+	 * @return int|null Null when the intent is priced natively in a stable coin.
+	 */
+	public static function intent_currency( array $data ) {
+		return isset( $data['currency'] ) && is_numeric( $data['currency'] ) ? (int) $data['currency'] : null;
+	}
+
+	/**
+	 * Whether an intent's pricing currency is the order's stored currency.
+	 *
+	 * Stable-coin pricing (null) always matches: the merchant opted in to charge
+	 * the order total as a USDT amount. The "edit" context bypasses filters, so
+	 * a currency switcher cannot influence the check.
+	 *
+	 * @param \WC_Order $order    Order.
+	 * @param int|null  $currency Allscale currency enum, or null for stable-coin pricing.
+	 * @return bool
+	 */
+	public static function currency_matches( \WC_Order $order, $currency ) {
+		return $currency === null || $currency === Currency::to_enum( $order->get_currency( 'edit' ) );
 	}
 
 	/**
