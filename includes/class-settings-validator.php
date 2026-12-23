@@ -80,7 +80,7 @@ final class Settings_Validator {
 				'allscale_settings_save_notice',
 				array(
 					'type' => 'success',
-					'text' => __( 'API credentials verified with Allscale.', 'allscale-checkout' ),
+					'text' => __( 'API credentials verified with AllScale.', 'allscale-checkout' ),
 				),
 				30
 			);
@@ -110,7 +110,7 @@ final class Settings_Validator {
 				'type' => 'error',
 				'text' => sprintf(
 					/* translators: %s is the specific error reason */
-					__( 'Could not save your Allscale credentials: %s', 'allscale-checkout' ),
+					__( 'Could not save your AllScale credentials: %s', 'allscale-checkout' ),
 					$message
 				),
 			),

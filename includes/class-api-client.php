@@ -1,6 +1,6 @@
 <?php
 /**
- * Signed HTTP client for the Allscale Checkout API.
+ * Signed HTTP client for the AllScale Checkout API.
  *
  * No WordPress UI concerns — only request signing, transport, and response
  * parsing.
@@ -28,8 +28,8 @@ class Api_Client {
 	private $logger;
 
 	/**
-	 * @param string $api_key    Allscale API key (starts with st_).
-	 * @param string $api_secret Allscale API secret (starts with st_).
+	 * @param string $api_key    AllScale API key (starts with st_).
+	 * @param string $api_secret AllScale API secret (starts with st_).
 	 * @param Logger $logger     Logger instance.
 	 */
 	public function __construct( $api_key, $api_secret, Logger $logger ) {
@@ -63,7 +63,7 @@ class Api_Client {
 	 * GET /v1/checkout_intents/{id} — full intent details, used by the
 	 * thank-you page fallback to read tx_hash + actual_paid_amount.
 	 *
-	 * @param string $intent_id Allscale intent id.
+	 * @param string $intent_id AllScale intent id.
 	 * @return Api_Result
 	 */
 	public function get_intent_details( $intent_id ) {
@@ -148,7 +148,7 @@ class Api_Client {
 			return Api_Result::ok( $payload, $request_id, $status );
 		}
 
-		// Error path: Allscale returns code/error_code in two shapes — be permissive.
+		// Error path: AllScale returns code/error_code in two shapes — be permissive.
 		$error_code    = null;
 		$error_message = null;
 
@@ -174,7 +174,7 @@ class Api_Client {
 
 		if ( $error_message === null ) {
 			/* translators: %d is the HTTP status code */
-			$error_message = sprintf( __( 'Allscale API returned status %d.', 'allscale-checkout' ), $status );
+			$error_message = sprintf( __( 'AllScale API returned status %d.', 'allscale-checkout' ), $status );
 		}
 
 		$this->logger->warning(

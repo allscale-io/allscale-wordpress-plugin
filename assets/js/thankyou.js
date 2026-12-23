@@ -1,5 +1,5 @@
 /**
- * Thank-you page polling for pending Allscale payments.
+ * Thank-you page polling for pending AllScale payments.
  *
  * Reloads the order-received page every 10 seconds for up to 5 minutes total
  * (persisted across reloads via sessionStorage) so an on-chain confirmation

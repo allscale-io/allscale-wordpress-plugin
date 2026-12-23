@@ -47,7 +47,7 @@ final class Webhook_Handler {
 		if ( $api_secret === '' ) {
 			$this->logger->warning( 'Webhook received but no api_secret is configured' );
 			status_header( 503 );
-			exit( 'Allscale Checkout not configured' );
+			exit( 'AllScale Checkout not configured' );
 		}
 
 		$raw_body = file_get_contents( 'php://input' );
@@ -156,10 +156,10 @@ final class Webhook_Handler {
 			return false;
 		}
 
-		// Allscale sends status = 20 (CONFIRMED) on every payment webhook. A
+		// AllScale sends status = 20 (CONFIRMED) on every payment webhook. A
 		// signed payload without one is not treated as paid on receipt alone: the
 		// state is read from the intent details endpoint instead, and a failed
-		// lookup asks Allscale to retry.
+		// lookup asks AllScale to retry.
 		$details = null;
 		if ( isset( $payload['status'] ) ) {
 			$status = (int) $payload['status'];
@@ -279,9 +279,9 @@ final class Webhook_Handler {
 	}
 
 	/**
-	 * Read an intent from the Allscale details endpoint.
+	 * Read an intent from the AllScale details endpoint.
 	 *
-	 * @param string $intent_id Allscale intent id.
+	 * @param string $intent_id AllScale intent id.
 	 * @return array|null Intent details, or null when the lookup failed and the
 	 *                    webhook should be retried.
 	 */
@@ -314,7 +314,7 @@ final class Webhook_Handler {
 	 * through payment retries (Status_Mapper::META_PRIOR_INTENT_ID), and the
 	 * legacy 0.1.x key for in-flight orders created before the upgrade.
 	 *
-	 * @param string $intent_id Allscale intent id.
+	 * @param string $intent_id AllScale intent id.
 	 * @return \WC_Order|null
 	 */
 	public static function find_order_by_intent( $intent_id ) {

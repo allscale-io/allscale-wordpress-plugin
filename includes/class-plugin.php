@@ -205,19 +205,19 @@ final class Plugin {
 				'install-plugin_woocommerce'
 			);
 			$cta_label = __( 'Install WooCommerce', 'allscale-checkout' );
-			$sub_text  = __( "Allscale Checkout is a WooCommerce payment gateway. WooCommerce isn't installed on this site yet — install it once, and we'll take it from there.", 'allscale-checkout' );
+			$sub_text  = __( "AllScale Checkout is a WooCommerce payment gateway. WooCommerce isn't installed on this site yet — install it once, and we'll take it from there.", 'allscale-checkout' );
 		} elseif ( $is_installed ) {
 			$cta_url   = wp_nonce_url(
 				self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wc_plugin_file ) ),
 				'activate-plugin_' . $wc_plugin_file
 			);
 			$cta_label = __( 'Activate WooCommerce', 'allscale-checkout' );
-			$sub_text  = __( "Allscale Checkout is a WooCommerce payment gateway. You already have WooCommerce installed — activate it and you're ready to go.", 'allscale-checkout' );
+			$sub_text  = __( "AllScale Checkout is a WooCommerce payment gateway. You already have WooCommerce installed — activate it and you're ready to go.", 'allscale-checkout' );
 		} else {
 			// No capability to install + not installed — degrade to plain notice.
 			$cta_url   = '';
 			$cta_label = '';
-			$sub_text  = __( 'Allscale Checkout is a WooCommerce payment gateway. Ask your site administrator to install WooCommerce.', 'allscale-checkout' );
+			$sub_text  = __( 'AllScale Checkout is a WooCommerce payment gateway. Ask your site administrator to install WooCommerce.', 'allscale-checkout' );
 		}
 
 		$icon_url = plugins_url( 'assets/icon.png', ALLSCALE_CHECKOUT_FILE );
@@ -242,7 +242,7 @@ final class Plugin {
 				<img src="<?php echo esc_url( $icon_url ); ?>" alt="" style="height: 36px; width: auto; flex: 0 0 auto;" />
 				<div style="flex: 1; min-width: 0;">
 					<div style="font-size: 16px; font-weight: 600; color: #1d2327; margin-bottom: 4px;">
-						<?php esc_html_e( 'Allscale Checkout needs WooCommerce', 'allscale-checkout' ); ?>
+						<?php esc_html_e( 'AllScale Checkout needs WooCommerce', 'allscale-checkout' ); ?>
 					</div>
 					<div style="font-size: 13.5px; color: #50575e; line-height: 1.5; margin-bottom: 12px; max-width: 640px;">
 						<?php echo esc_html( $sub_text ); ?>

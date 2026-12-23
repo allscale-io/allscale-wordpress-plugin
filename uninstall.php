@@ -3,7 +3,7 @@
  * Uninstall — clean up plugin-owned options and transients.
  *
  * Order meta is intentionally preserved so historical orders keep their
- * Allscale transaction details after the plugin is removed.
+ * AllScale transaction details after the plugin is removed.
  *
  * @package Allscale\Checkout
  */

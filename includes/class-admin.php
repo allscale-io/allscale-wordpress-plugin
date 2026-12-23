@@ -108,7 +108,7 @@ final class Admin {
 						'copy'           => __( 'Copy', 'allscale-checkout' ),
 						'show'           => __( 'Show', 'allscale-checkout' ),
 						'hide'           => __( 'Hide', 'allscale-checkout' ),
-						'networkErr'     => __( "Couldn't reach Allscale — try again in a moment.", 'allscale-checkout' ),
+						'networkErr'     => __( "Couldn't reach AllScale — try again in a moment.", 'allscale-checkout' ),
 					),
 				)
 			);
@@ -205,7 +205,7 @@ final class Admin {
 				<div class="as-page-title-row">
 					<img class="as-mark" src="<?php echo esc_url( plugins_url( 'assets/icon.png', ALLSCALE_CHECKOUT_FILE ) ); ?>" alt="" width="36" />
 					<div>
-						<h2 class="as-page-title"><?php esc_html_e( 'Allscale Checkout', 'allscale-checkout' ); ?></h2>
+						<h2 class="as-page-title"><?php esc_html_e( 'AllScale Checkout', 'allscale-checkout' ); ?></h2>
 						<div class="as-page-tagline">
 							<?php esc_html_e( 'Accept crypto payments — 0.6% fees (min $0.10), instant USDT settlement to your own wallet.', 'allscale-checkout' ); ?>
 						</div>
@@ -225,7 +225,7 @@ final class Admin {
 							<?php
 							printf(
 								/* translators: %s is the ISO currency code */
-								esc_html__( "Your store currency %s isn't supported by Allscale.", 'allscale-checkout' ),
+								esc_html__( "Your store currency %s isn't supported by AllScale.", 'allscale-checkout' ),
 								'<strong>' . esc_html( $store_currency ) . '</strong>'
 							);
 							?>
@@ -261,8 +261,8 @@ final class Admin {
 							self::render_toggle(
 								'woocommerce_' . Gateway::ID . '_enabled',
 								'yes' === $gateway->get_option( 'enabled' ),
-								__( 'Enable Allscale Checkout', 'allscale-checkout' ),
-								__( 'Allow customers to select Allscale at checkout. When off, the gateway is hidden.', 'allscale-checkout' )
+								__( 'Enable AllScale Checkout', 'allscale-checkout' ),
+								__( 'Allow customers to select AllScale at checkout. When off, the gateway is hidden.', 'allscale-checkout' )
 							)
 						);
 						self::form_row(
@@ -302,7 +302,7 @@ final class Admin {
 										array()
 									)
 									: wp_kses(
-										__( 'Find this in your Allscale dashboard → Developers → API keys.', 'allscale-checkout' ),
+										__( 'Find this in your AllScale dashboard → Developers → API keys.', 'allscale-checkout' ),
 										array( 'a' => array( 'href' => array() ) )
 									)
 								)
@@ -318,7 +318,7 @@ final class Admin {
 						$has_secret   = '' !== (string) $gateway->get_option( 'api_secret' );
 						$secret_hint  = $has_secret
 							? __( 'A secret is saved. Leave blank to keep it, or paste a new one to replace it.', 'allscale-checkout' )
-							: __( 'Find this in your Allscale dashboard → Developers → API keys.', 'allscale-checkout' );
+							: __( 'Find this in your AllScale dashboard → Developers → API keys.', 'allscale-checkout' );
 						self::form_row(
 							__( 'API secret', 'allscale-checkout' ),
 							'<div class="as-secret-wrap">'
@@ -386,7 +386,7 @@ final class Admin {
 								. '</button>'
 								. '</div>'
 								. '<p class="description">'
-								. esc_html__( "Paste this URL into your Allscale store's webhook setting. We can't configure it for you — Allscale requires you to do it from your dashboard.", 'allscale-checkout' )
+								. esc_html__( "Paste this URL into your AllScale store's webhook setting. We can't configure it for you — AllScale requires you to do it from your dashboard.", 'allscale-checkout' )
 								. '</p>'
 						);
 						self::form_row(
@@ -397,7 +397,7 @@ final class Admin {
 								. '</span>'
 								. ( $webhook_status['tone'] === 'stale'
 									? '<div class="as-inline-warning">'
-										. esc_html__( "Your gateway is enabled but Allscale hasn't sent a webhook in over a week. Check that the URL above is still pasted in your Allscale dashboard, your firewall isn't blocking POSTs, and Allscale hasn't paused webhook delivery.", 'allscale-checkout' )
+										. esc_html__( "Your gateway is enabled but AllScale hasn't sent a webhook in over a week. Check that the URL above is still pasted in your AllScale dashboard, your firewall isn't blocking POSTs, and AllScale hasn't paused webhook delivery.", 'allscale-checkout' )
 										. '</div>'
 									: '' )
 						);
@@ -420,7 +420,7 @@ final class Admin {
 							. '</span>'
 							. '</span>'
 							. '<p class="description">'
-							. esc_html__( 'Inherited from your store currency. Allscale converts to USDT at checkout time.', 'allscale-checkout' )
+							. esc_html__( 'Inherited from your store currency. AllScale converts to USDT at checkout time.', 'allscale-checkout' )
 							. '</p>';
 						self::form_row( __( 'Pricing currency', 'allscale-checkout' ), $currency_cell );
 
@@ -480,12 +480,12 @@ final class Admin {
 			<div class="as-welcome-bg" aria-hidden="true">
 				<img src="<?php echo esc_url( plugins_url( 'assets/icon.png', ALLSCALE_CHECKOUT_FILE ) ); ?>" alt="" />
 			</div>
-			<h3 class="as-welcome-title"><?php esc_html_e( 'Welcome to Allscale Checkout', 'allscale-checkout' ); ?></h3>
+			<h3 class="as-welcome-title"><?php esc_html_e( 'Welcome to AllScale Checkout', 'allscale-checkout' ); ?></h3>
 			<div class="as-welcome-subtitle"><?php esc_html_e( 'Three steps to start accepting crypto payments:', 'allscale-checkout' ); ?></div>
 			<ol class="as-welcome-steps">
 				<li><span class="as-step-bullet">1</span><?php esc_html_e( 'Enter your API credentials below', 'allscale-checkout' ); ?></li>
 				<li><span class="as-step-bullet">2</span><?php esc_html_e( 'Test the connection', 'allscale-checkout' ); ?></li>
-				<li><span class="as-step-bullet">3</span><?php esc_html_e( 'Paste your webhook URL into your Allscale dashboard', 'allscale-checkout' ); ?></li>
+				<li><span class="as-step-bullet">3</span><?php esc_html_e( 'Paste your webhook URL into your AllScale dashboard', 'allscale-checkout' ); ?></li>
 			</ol>
 			<div class="as-welcome-cta">
 				<a class="button button-primary" href="<?php echo esc_url( Setup_Wizard::url( 1 ) ); ?>">
@@ -539,10 +539,25 @@ final class Admin {
 				'type'                  => array(),
 				'class'                 => array(),
 				'data-as-toggle-secret' => array(),
+				'data-as-test-btn'      => array(),
+				'data-as-copy'          => array(),
 			),
 			'label'    => array( 'class' => array(), 'for' => array() ),
-			'span'     => array( 'class' => array() ),
-			'div'      => array( 'class' => array() ),
+			'span'     => array(
+				'class'             => array(),
+				'data-as-test-pill' => array(),
+			),
+			'div'      => array(
+				'class'              => array(),
+				'hidden'             => array(),
+				'data-as-test-conn'  => array(),
+				'data-as-test-error' => array(),
+				'data-initial-state' => array(),
+			),
+			'code'     => array(
+				'class'               => array(),
+				'data-as-webhook-url' => array(),
+			),
 			'p'        => array( 'class' => array() ),
 			'a'        => array(
 				'href'   => array(),
@@ -639,7 +654,7 @@ final class Admin {
 		$first_dismissed = (bool) get_option( Plugin::OPT_FIRST_WEBHOOK_DISMISSED, false );
 		if ( $first > 0 && ! $first_dismissed ) {
 			echo '<div class="notice notice-success is-dismissible allscale-first-webhook"><p>';
-			echo '<strong>' . esc_html__( 'Your store just received its first Allscale webhook.', 'allscale-checkout' ) . '</strong> ';
+			echo '<strong>' . esc_html__( 'Your store just received its first AllScale webhook.', 'allscale-checkout' ) . '</strong> ';
 			esc_html_e( 'Payments will now confirm automatically.', 'allscale-checkout' );
 			echo '</p></div>';
 			// Self-dismiss on next page load to keep the implementation simple.
@@ -649,8 +664,8 @@ final class Admin {
 		// Sandbox-retired migration notice.
 		if ( get_option( Plugin::OPT_SHOW_SANDBOX_NOTICE, false ) ) {
 			echo '<div class="notice notice-info is-dismissible"><p>';
-			echo '<strong>' . esc_html__( "You've upgraded Allscale Checkout.", 'allscale-checkout' ) . '</strong> ';
-			esc_html_e( 'Sandbox mode has been retired — to test without real payments, create a test store in your Allscale dashboard and use its credentials here.', 'allscale-checkout' );
+			echo '<strong>' . esc_html__( "You've upgraded AllScale Checkout.", 'allscale-checkout' ) . '</strong> ';
+			esc_html_e( 'Sandbox mode has been retired — to test without real payments, create a test store in your AllScale dashboard and use its credentials here.', 'allscale-checkout' );
 			echo '</p></div>';
 			delete_option( Plugin::OPT_SHOW_SANDBOX_NOTICE );
 		}
@@ -663,7 +678,7 @@ final class Admin {
 				$url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Gateway::ID );
 				printf(
 					'<div class="notice notice-warning is-dismissible"><p>%s <a href="%s">%s</a></p></div>',
-					esc_html__( 'Allscale Checkout is enabled but missing API credentials.', 'allscale-checkout' ),
+					esc_html__( 'AllScale Checkout is enabled but missing API credentials.', 'allscale-checkout' ),
 					esc_url( $url ),
 					esc_html__( 'Add credentials', 'allscale-checkout' )
 				);
@@ -696,7 +711,7 @@ final class Admin {
 		foreach ( array_unique( array_filter( $screens ) ) as $screen ) {
 			add_meta_box(
 				'allscale_payment',
-				__( 'Allscale Payment', 'allscale-checkout' ),
+				__( 'AllScale Payment', 'allscale-checkout' ),
 				array( __CLASS__, 'render_meta_box' ),
 				$screen,
 				'side',
@@ -720,7 +735,7 @@ final class Admin {
 
 		// Only render for orders paid via this gateway.
 		if ( Gateway::ID !== $order->get_payment_method() ) {
-			echo '<p style="color: var(--wp-text2, #50575e); font-size: 12px;">' . esc_html__( 'This order did not use Allscale.', 'allscale-checkout' ) . '</p>';
+			echo '<p style="color: var(--wp-text2, #50575e); font-size: 12px;">' . esc_html__( 'This order did not use AllScale.', 'allscale-checkout' ) . '</p>';
 			return;
 		}
 
@@ -766,16 +781,16 @@ final class Admin {
 		$paid_display = '' !== $paid ? $paid : $amount_coins;
 		if ( $paid_display !== '' && $coin_symbol !== '' ) {
 			echo '<div class="meta-row"><span class="meta-label">' . esc_html__( 'Paid', 'allscale-checkout' ) . '</span>'
-				. '<span class="meta-val"><strong>' . esc_html( $paid_display ) . '</strong> '
+				. '<span class="meta-val"><strong>' . esc_html( Currency::trim_amount( $paid_display ) ) . '</strong> '
 				. '<span class="meta-unit">' . esc_html( $coin_symbol ) . '</span></span></div>';
 		}
 		if ( $fee !== '' ) {
 			echo '<div class="meta-row"><span class="meta-label">' . esc_html__( 'Fee', 'allscale-checkout' ) . '</span>'
-				. '<span class="meta-val">' . esc_html( $fee ) . ( $coin_symbol ? ' <span class="meta-unit">' . esc_html( $coin_symbol ) . '</span>' : '' ) . '</span></div>';
+				. '<span class="meta-val">' . esc_html( Currency::trim_amount( $fee ) ) . ( $coin_symbol ? ' <span class="meta-unit">' . esc_html( $coin_symbol ) . '</span>' : '' ) . '</span></div>';
 		}
 		if ( $net !== '' ) {
 			echo '<div class="meta-row"><span class="meta-label">' . esc_html__( 'Net', 'allscale-checkout' ) . '</span>'
-				. '<span class="meta-val">' . esc_html( $net ) . ( $coin_symbol ? ' <span class="meta-unit">' . esc_html( $coin_symbol ) . '</span>' : '' ) . '</span></div>';
+				. '<span class="meta-val">' . esc_html( Currency::trim_amount( $net ) ) . ( $coin_symbol ? ' <span class="meta-unit">' . esc_html( $coin_symbol ) . '</span>' : '' ) . '</span></div>';
 		}
 
 		if ( $tx_hash !== '' || $chain_id > 0 ) {
@@ -845,7 +860,7 @@ final class Admin {
 		switch ( (int) $type ) {
 			case 1: return __( 'Wallet scan', 'allscale-checkout' );
 			case 2: return __( 'WalletConnect', 'allscale-checkout' );
-			case 3: return __( 'Allscale Pay', 'allscale-checkout' );
+			case 3: return __( 'AllScale Pay', 'allscale-checkout' );
 			default: return __( 'Unknown', 'allscale-checkout' );
 		}
 	}

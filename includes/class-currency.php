@@ -1,8 +1,8 @@
 <?php
 /**
- * ISO ↔ Allscale currency-enum mapping.
+ * ISO ↔ AllScale currency-enum mapping.
  *
- * Source of truth: the Allscale checkout skill currency table.
+ * Source of truth: the AllScale checkout skill currency table.
  *
  * @package Allscale\Checkout
  */
@@ -18,7 +18,7 @@ final class Currency {
 	const STABLE_COIN_USDT = 1;
 
 	/**
-	 * ISO 4217 → Allscale enum integer.
+	 * ISO 4217 → AllScale enum integer.
 	 *
 	 * @var array<string,int>
 	 */
@@ -35,7 +35,7 @@ final class Currency {
 	);
 
 	/**
-	 * Look up the Allscale enum integer for an ISO 4217 code.
+	 * Look up the AllScale enum integer for an ISO 4217 code.
 	 *
 	 * @param string $iso ISO 4217 code (case insensitive).
 	 * @return int|null Null when unsupported.
@@ -46,7 +46,7 @@ final class Currency {
 	}
 
 	/**
-	 * Whether the ISO 4217 code is supported by Allscale.
+	 * Whether the ISO 4217 code is supported by AllScale.
 	 *
 	 * @param string $iso ISO 4217 code.
 	 * @return bool
@@ -62,5 +62,24 @@ final class Currency {
 	 */
 	public static function supported_codes() {
 		return array_keys( self::$map );
+	}
+
+	/**
+	 * Trim insignificant trailing zeros (and any dangling decimal point) from a
+	 * decimal amount string, for display only. On-chain amounts are stored at full
+	 * token precision (e.g. "9.910611000000000000"); this renders them as "9.910611".
+	 * Non-numeric or integer-form strings are returned unchanged.
+	 *
+	 * @param string $amount Decimal amount as stored.
+	 * @return string        Display-friendly amount.
+	 */
+	public static function trim_amount( $amount ) {
+		$amount = (string) $amount;
+		if ( ! is_numeric( $amount ) || strpos( $amount, '.' ) === false ) {
+			return $amount;
+		}
+		$amount = rtrim( $amount, '0' );
+		$amount = rtrim( $amount, '.' );
+		return '' === $amount ? '0' : $amount;
 	}
 }

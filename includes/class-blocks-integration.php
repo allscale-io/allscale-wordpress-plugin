@@ -56,7 +56,7 @@ final class Blocks_Integration extends \Automattic\WooCommerce\Blocks\Payments\I
 
 	public function get_payment_method_data() {
 		return array(
-			'title'       => $this->get_setting( 'title', __( 'Pay with Crypto (Allscale)', 'allscale-checkout' ) ),
+			'title'       => $this->get_setting( 'title', __( 'Pay with Crypto (AllScale)', 'allscale-checkout' ) ),
 			'description' => $this->get_setting(
 				'description',
 				__( 'Pay securely with your crypto wallet.', 'allscale-checkout' )

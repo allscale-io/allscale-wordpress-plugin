@@ -1,5 +1,5 @@
 /**
- * Allscale Checkout — settings page admin behaviors.
+ * AllScale Checkout — settings page admin behaviors.
  *
  * - Test connection AJAX with proper state machine
  * - Copy webhook URL to clipboard
@@ -118,7 +118,7 @@
 				}
 			})
 			.catch(function () {
-				var msg = (cfg.i18n && cfg.i18n.networkErr) || "Couldn't reach Allscale";
+				var msg = (cfg.i18n && cfg.i18n.networkErr) || "Couldn't reach AllScale";
 				setTestState(container, 'failure', msg);
 			});
 	}

@@ -48,8 +48,8 @@ final class Setup_Wizard {
 		// This is the documented WP pattern since 4.0; passing '' is undefined.
 		add_submenu_page(
 			null,
-			__( 'Allscale Checkout — Setup', 'allscale-checkout' ),
-			__( 'Allscale Setup', 'allscale-checkout' ),
+			__( 'AllScale Checkout — Setup', 'allscale-checkout' ),
+			__( 'AllScale Setup', 'allscale-checkout' ),
 			'manage_woocommerce',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render' )
@@ -177,7 +177,7 @@ final class Setup_Wizard {
 		$settings['enabled']    = 'yes';
 		// Keep defaults for title/description if they haven't been set yet.
 		if ( empty( $settings['title'] ) ) {
-			$settings['title'] = __( 'Pay with Crypto (Allscale)', 'allscale-checkout' );
+			$settings['title'] = __( 'Pay with Crypto (AllScale)', 'allscale-checkout' );
 		}
 		if ( empty( $settings['description'] ) ) {
 			$settings['description'] = __( 'Pay securely with your crypto wallet.', 'allscale-checkout' );
@@ -261,7 +261,7 @@ final class Setup_Wizard {
 					'copy'           => __( 'Copy', 'allscale-checkout' ),
 					'show'           => __( 'Show', 'allscale-checkout' ),
 					'hide'           => __( 'Hide', 'allscale-checkout' ),
-					'networkErr'     => __( "Couldn't reach Allscale — try again in a moment.", 'allscale-checkout' ),
+					'networkErr'     => __( "Couldn't reach AllScale — try again in a moment.", 'allscale-checkout' ),
 				),
 			)
 		);
@@ -271,7 +271,7 @@ final class Setup_Wizard {
 		?>
 		<div class="allscale-wizard">
 			<header class="aw-header">
-				<img class="aw-logo" src="<?php echo esc_url( plugins_url( 'assets/logo.svg', ALLSCALE_CHECKOUT_FILE ) ); ?>" alt="Allscale" />
+				<img class="aw-logo" src="<?php echo esc_url( plugins_url( 'assets/logo.svg', ALLSCALE_CHECKOUT_FILE ) ); ?>" alt="AllScale" />
 				<a class="aw-skip" href="<?php echo esc_url( self::skip_url() ); ?>">
 					<?php esc_html_e( "Skip wizard — I'll configure manually", 'allscale-checkout' ); ?>
 				</a>
@@ -340,7 +340,7 @@ final class Setup_Wizard {
 
 	private static function render_step_welcome() {
 		?>
-		<h2 class="aw-title"><?php esc_html_e( 'Welcome to Allscale Checkout.', 'allscale-checkout' ); ?></h2>
+		<h2 class="aw-title"><?php esc_html_e( 'Welcome to AllScale Checkout.', 'allscale-checkout' ); ?></h2>
 		<p class="aw-subtitle">
 			<?php esc_html_e( 'Accept crypto payments — 0.6% fees (min $0.10), instant USDT settlement to your own wallet. This setup takes about 3 minutes.', 'allscale-checkout' ); ?>
 		</p>
@@ -352,7 +352,7 @@ final class Setup_Wizard {
 			</svg>
 			<div>
 				<strong><?php esc_html_e( 'Non-custodial.', 'allscale-checkout' ); ?></strong>
-				<?php esc_html_e( "Payments settle directly to your wallet — Allscale never holds your funds.", 'allscale-checkout' ); ?>
+				<?php esc_html_e( "Payments settle directly to your wallet — AllScale never holds your funds.", 'allscale-checkout' ); ?>
 			</div>
 		</div>
 
@@ -362,15 +362,15 @@ final class Setup_Wizard {
 				<span class="aw-check">&#10003;</span>
 				<?php
 				printf(
-					/* translators: %s is the Allscale signup link */
-					wp_kses( __( 'An <a href="%s" target="_blank" rel="noopener">Allscale account</a> (free)', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
+					/* translators: %s is the AllScale signup link */
+					wp_kses( __( 'An <a href="%s" target="_blank" rel="noopener">AllScale account</a> (free)', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
 					'https://allscale.io'
 				);
 				?>
 			</li>
 			<li>
 				<span class="aw-check">&#10003;</span>
-				<?php esc_html_e( 'Your API key and secret from the Allscale dashboard', 'allscale-checkout' ); ?>
+				<?php esc_html_e( 'Your API key and secret from the AllScale dashboard', 'allscale-checkout' ); ?>
 			</li>
 			<li>
 				<span class="aw-check">&#10003;</span>
@@ -407,8 +407,8 @@ final class Setup_Wizard {
 		<p class="aw-subtitle">
 			<?php
 			printf(
-				/* translators: %s is the Allscale dashboard link */
-				wp_kses( __( 'Find these in your <a href="%s" target="_blank" rel="noopener">Allscale dashboard → Developers → API keys</a>.', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
+				/* translators: %s is the AllScale dashboard link */
+				wp_kses( __( 'Find these in your <a href="%s" target="_blank" rel="noopener">AllScale dashboard → Developers → API keys</a>.', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
 				'https://allscale.io'
 			);
 			?>
@@ -452,7 +452,7 @@ final class Setup_Wizard {
 					<div class="as-test-error" data-as-test-error hidden></div>
 				</div>
 				<p class="aw-hint">
-					<?php esc_html_e( 'Optional — Continue will also validate your credentials with Allscale before saving them.', 'allscale-checkout' ); ?>
+					<?php esc_html_e( 'Optional — Continue will also validate your credentials with AllScale before saving them.', 'allscale-checkout' ); ?>
 				</p>
 			</div>
 
@@ -469,9 +469,9 @@ final class Setup_Wizard {
 	private static function render_step_webhook() {
 		$url = Admin::webhook_url();
 		?>
-		<h2 class="aw-title"><?php esc_html_e( 'Paste your webhook URL into Allscale', 'allscale-checkout' ); ?></h2>
+		<h2 class="aw-title"><?php esc_html_e( 'Paste your webhook URL into AllScale', 'allscale-checkout' ); ?></h2>
 		<p class="aw-subtitle">
-			<?php esc_html_e( "Allscale requires you to register the webhook URL from their dashboard — we can't do it for you. It takes 30 seconds.", 'allscale-checkout' ); ?>
+			<?php esc_html_e( "AllScale requires you to register the webhook URL from their dashboard — we can't do it for you. It takes 30 seconds.", 'allscale-checkout' ); ?>
 		</p>
 
 		<div class="aw-webhook-block">
@@ -499,8 +499,8 @@ final class Setup_Wizard {
 				<span class="aw-num">2</span>
 				<span><?php
 					printf(
-						/* translators: %s is the Allscale dashboard link */
-						wp_kses( __( 'Open your <a href="%s" target="_blank" rel="noopener">Allscale dashboard</a> in a new tab.', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
+						/* translators: %s is the AllScale dashboard link */
+						wp_kses( __( 'Open your <a href="%s" target="_blank" rel="noopener">AllScale dashboard</a> in a new tab.', 'allscale-checkout' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
 						'https://allscale.io'
 					);
 				?></span>
@@ -517,7 +517,7 @@ final class Setup_Wizard {
 			</li>
 			<li>
 				<span class="aw-num">4</span>
-				<span><?php esc_html_e( 'Save the change in your Allscale dashboard.', 'allscale-checkout' ); ?></span>
+				<span><?php esc_html_e( 'Save the change in your AllScale dashboard.', 'allscale-checkout' ); ?></span>
 			</li>
 		</ol>
 
@@ -547,7 +547,7 @@ final class Setup_Wizard {
 				<?php esc_html_e( 'Your store is ready to accept crypto payments.', 'allscale-checkout' ); ?>
 			</h2>
 			<p class="aw-subtitle">
-				<?php esc_html_e( 'Place a test order to verify everything works end-to-end, then announce Allscale Checkout to your customers.', 'allscale-checkout' ); ?>
+				<?php esc_html_e( 'Place a test order to verify everything works end-to-end, then announce AllScale Checkout to your customers.', 'allscale-checkout' ); ?>
 			</p>
 
 			<?php
