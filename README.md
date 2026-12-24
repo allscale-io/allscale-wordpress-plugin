@@ -21,7 +21,7 @@ A WordPress plugin (built as a WooCommerce payment gateway) that lets merchants 
 ## Why Allscale
 
 - **Non-custodial.** Funds go straight to your wallet. No platform holds your money. No account freezes.
-- **Low fees.** 0.6% per transaction with a $0.10 minimum (vs. ~3% on traditional processors).
+- **Low fees.** Free integration. Up to 1% standard rate, as low as 0.2% based on volume (vs. ~3% on traditional processors).
 - **Instant settlement.** On-chain USDT — no multi-day payout delays.
 - **Permissionless setup.** Sign up, paste your credentials, start accepting payments.
 
@@ -122,7 +122,7 @@ If your store currency isn't in this list, the plugin shows a warning in setting
 - PHP 8.2+
 - An [Allscale account](https://allscale.io) with Commerce enabled and a store configured with your USDT receiving wallet
 
-> **First time?** Sign up at [allscale.io](https://allscale.io). Allscale is non-custodial, charges 0.6% per transaction (minimum $0.10), and settles instantly as USDT to your own wallet.
+> **First time?** Sign up at [allscale.io](https://allscale.io). Allscale is non-custodial, charges up to 1% per transaction (as low as 0.2% based on volume), and settles instantly as USDT to your own wallet.
 
 ---
 
