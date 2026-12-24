@@ -8,7 +8,7 @@ Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept crypto payments with 0.6% fees (min $0.10) and instant USDT settlement to your own wallet. Non-custodial. Requires WooCommerce.
+Accept crypto payments with fees as low as 0.2% (up to 1% standard) and instant USDT settlement to your wallet. Non-custodial. Requires WooCommerce.
 
 == Description ==
 
@@ -17,7 +17,7 @@ AllScale Checkout is a WordPress plugin (built as a WooCommerce payment gateway)
 = Why use AllScale? =
 
 * **Non-custodial.** Funds go straight to your wallet. No third party holds your money. No account freezes.
-* **Low fees.** 0.6% per transaction with a $0.10 minimum (vs. ~3% on traditional processors).
+* **Low fees.** Free integration. Up to 1% standard rate, as low as 0.2% based on volume (vs. ~3% on traditional processors).
 * **Instant settlement.** On-chain USDT — no waiting days for payouts.
 * **Permissionless setup.** Sign up, paste your credentials, start accepting payments.
 
